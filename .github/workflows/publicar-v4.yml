@@ -1,0 +1,28 @@
+name: Publicar Bíblia 365 v4.0
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publicar-v4.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Obter o APK original já compilado e validado
+        run: |
+          gh run download 52800755470 --name Biblia365-APK --dir /tmp/biblia365
+          test -s /tmp/biblia365/app-debug.apk
+          mv /tmp/biblia365/app-debug.apk /tmp/biblia365/Biblia365-v4.0.apk
+      - name: Publicar versão para download
+        run: |
+          if gh release view v4.0 >/dev/null 2>&1; then
+            echo 'Versão já publicada; nenhum arquivo será substituído.'
+          else
+            gh release create v4.0 /tmp/biblia365/Biblia365-v4.0.apk --target a95182654e8df2790032549772ad84aa0878a72d --title 'Bíblia 365 v4.0' --notes 'Aplicativo Android gratuito, offline e com progresso local. Baixe o APK, instale e adicione o widget pela tela inicial. Versão de teste com assinatura de depuração; não desinstale versões anteriores com progresso sem backup.'
+          fi
