@@ -1,59 +1,76 @@
 package br.com.biblia365.agenda;
-import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.*;
 import android.appwidget.AppWidgetManager;
-import android.content.ClipData;
-import android.content.ComponentName;
-import android.content.Intent;
+import android.content.*;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
-import android.text.InputType;
 import android.view.View;
 import android.widget.*;
+import java.time.*;
+import java.util.*;
 public class MainActivity extends Activity {
 final int BG=0xffF5F6F2,INK=0xff202923,GREEN=0xff38654C,MUTED=0xff53645A;
 final String[] MONTHS={"Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"};
-LinearLayout list; TextView progressLabel,stats,daily,subtitle; ProgressBar progress; Button toggle,yearButton; Spinner months; int month,year;
+int tab=0; YearMonth month; LinearLayout root; ScrollView scroll; PlanStore.State state; ReadingEngine.Schedule plan;
 int dp(float x){return Math.round(x*getResources().getDisplayMetrics().density);}
 TextView text(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(null,Typeface.BOLD);return t;}
 LinearLayout vertical(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);return l;}
-GradientDrawable rounded(int color){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(16));return d;}
+GradientDrawable rounded(int color){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(14));return d;}
 void add(LinearLayout p,View v,int top){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(top);p.addView(v,lp);}
-Button button(String s){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextColor(Color.WHITE);b.setBackground(rounded(GREEN));b.setMinHeight(dp(44));return b;}
-void pair(LinearLayout root,Button first,Button second){LinearLayout r=new LinearLayout(this);add(root,r,8);LinearLayout.LayoutParams a=new LinearLayout.LayoutParams(0,-2,1);a.rightMargin=dp(4);r.addView(first,a);LinearLayout.LayoutParams b=new LinearLayout.LayoutParams(0,-2,1);b.leftMargin=dp(4);r.addView(second,b);}
-@Override public void onCreate(Bundle state){super.onCreate(state);Plan.migrate(this);year=Plan.year(this);month=state==null?Plan.date(year,Plan.focus(this,year)).getMonthValue()-1:state.getInt("month",0);
-getWindow().setStatusBarColor(INK);getWindow().setNavigationBarColor(INK);
-ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(BG);setContentView(scroll);
-LinearLayout root=vertical();root.setPadding(dp(18),dp(16),dp(18),dp(18));scroll.addView(root);
-add(root,text("Bíblia 365",27,INK,true),0);subtitle=text("",14,MUTED,false);add(root,subtitle,2);
-yearButton=button("");Button reset=button("Reiniciar ano");pair(root,yearButton,reset);yearButton.setOnClickListener(v->chooseYear());reset.setOnClickListener(v->resetYear());
-LinearLayout summary=vertical();summary.setPadding(dp(14),dp(12),dp(14),dp(12));summary.setBackground(rounded(Color.WHITE));add(root,summary,12);
-progressLabel=text("",25,GREEN,true);add(summary,progressLabel,0);
-progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(Plan.TOTAL);progress.setProgressTintList(ColorStateList.valueOf(GREEN));add(summary,progress,4);
-stats=text("",13,MUTED,false);add(summary,stats,4);
-daily=text("",16,INK,true);add(summary,daily,10);toggle=button("");add(summary,toggle,8);toggle.setOnClickListener(v->{int y=Plan.year(this),d=Plan.focus(this,y);Plan.set(this,y,d,!Plan.done(this,y,d));update();});
-Button share=button("Compartilhar app"),pin=button("Adicionar widget");pair(root,share,pin);share.setOnClickListener(v->share());pin.setOnClickListener(v->pin());
-add(root,text("Agenda mensal",18,INK,true),16);
-months=new Spinner(this);ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,MONTHS);months.setAdapter(adapter);months.setSelection(month);add(root,months,5);
-list=vertical();add(root,list,4);
-months.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){public void onItemSelected(AdapterView<?> p,View v,int i,long id){month=i;renderList();}public void onNothingSelected(AdapterView<?> p){}});
-update();}
-@Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putInt("month",month);}
-@Override protected void onResume(){super.onResume();if(list!=null)update();}
-void chooseYear(){
-EditText input=new EditText(this);input.setInputType(InputType.TYPE_CLASS_NUMBER);input.setSingleLine(true);input.setText(String.valueOf(year));input.selectAll();
-LinearLayout box=vertical();box.setPadding(dp(24),dp(8),dp(24),0);add(box,text("Escolha um ano a partir de 2027 ou acompanhe automaticamente o ano atual. O histórico fica no aparelho.",14,MUTED,false),0);add(box,input,8);
-AlertDialog d=new AlertDialog.Builder(this).setTitle("Ano da leitura").setView(box).setNegativeButton("Cancelar",null).setNeutralButton("Automático",(a,b)->changeYear(0)).setPositiveButton("Selecionar",null).create();
-d.setOnShowListener(v->d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(w->{try{int y=Integer.parseInt(input.getText().toString());if(!Plan.valid(y))throw new NumberFormatException();changeYear(y);d.dismiss();}catch(NumberFormatException e){input.setError("Informe um ano entre 2027 e 9999");}}));d.show();}
-void changeYear(int y){Plan.select(this,y);year=Plan.year(this);month=Plan.date(year,Plan.focus(this,year)).getMonthValue()-1;months.setSelection(month);update();}
-void resetYear(){final int y=year;new AlertDialog.Builder(this).setTitle("Reiniciar "+y+"?").setMessage("Apagar todas as marcações de "+y+" e voltar a 0%? Os outros anos não serão alterados. Esta ação não pode ser desfeita.").setNegativeButton("Cancelar",null).setPositiveButton("Reiniciar",(d,w)->{Plan.reset(this,y);update();}).show();}
-void update(){int selected=Plan.year(this);if(selected!=year){year=selected;month=Plan.date(year,Plan.focus(this,year)).getMonthValue()-1;months.setSelection(month);}int days=Plan.days(year),count=Plan.count(this,year),day=Plan.focus(this,year);
-subtitle.setText(year+" · Gênesis a Apocalipse · "+days+" dias");yearButton.setText("Ano: "+year+(Plan.auto(this)?" · auto":""));progressLabel.setText(Plan.percent(this,year)+" da Bíblia");progress.setProgress(Plan.read(this,year));stats.setText(count+"/"+days+" dias · "+Plan.read(this,year)+" versículos · "+Plan.late(this,year)+" em atraso");daily.setText(count==days?"Parabéns! Bíblia concluída.":Plan.focusLabel(year)+" · "+Plan.date(year,day).format(Plan.DATE)+"\n"+Plan.ref(this,year,day));toggle.setText(Plan.done(this,year,day)?"✓ Concluída · desfazer":"✓ Concluir leitura");renderList();BibleWidget.refresh(this);}
-void renderList(){if(list==null)return;list.removeAllViews();final int y=year;for(int i=0;i<Plan.days(y);i++){if(Plan.date(y,i).getMonthValue()!=month+1)continue;final int day=i;CheckBox cb=new CheckBox(this);cb.setText(Plan.date(y,i).format(Plan.DATE)+" · "+Plan.verses(this,y,i)+" versículos\n"+Plan.ref(this,y,i));cb.setTextColor(INK);cb.setTextSize(15);cb.setPadding(0,dp(9),0,dp(9));cb.setButtonTintList(ColorStateList.valueOf(GREEN));cb.setChecked(Plan.done(this,y,i));list.addView(cb,new LinearLayout.LayoutParams(-1,-2));View line=new View(this);line.setBackgroundColor(0xffDDE2DD);list.addView(line,new LinearLayout.LayoutParams(-1,dp(1)));cb.setOnCheckedChangeListener((v,checked)->{Plan.set(this,y,day,checked);update();});}}
-void pin(){AppWidgetManager m=AppWidgetManager.getInstance(this);if(m.isRequestPinAppWidgetSupported()){boolean sent=m.requestPinAppWidget(new ComponentName(this,BibleWidget.class),null,null);if(sent)return;}Toast.makeText(this,"Pressione a tela inicial, escolha Widgets e procure Bíblia 365.",Toast.LENGTH_LONG).show();}
+Button btn(String s,boolean primary){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextColor(primary?Color.WHITE:GREEN);b.setBackground(rounded(primary?GREEN:0xffE2EBE2));b.setMinHeight(dp(44));b.setPadding(dp(6),dp(6),dp(6),dp(6));return b;}
+Button action(LinearLayout p,String s,boolean primary,Runnable run){Button b=btn(s,primary);add(p,b,8);b.setOnClickListener(v->run.run());return b;}
+void pair(LinearLayout p,Button a,Button b){LinearLayout r=new LinearLayout(this);add(p,r,8);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.rightMargin=dp(4);r.addView(a,lp);LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(0,-2,1);rp.leftMargin=dp(4);r.addView(b,rp);}
+LinearLayout panel(LinearLayout p){LinearLayout l=vertical();l.setPadding(dp(14),dp(12),dp(14),dp(12));l.setBackground(rounded(Color.WHITE));add(p,l,12);return l;}
+String date(LocalDate d){return d.format(PlanStore.DATE);}
+String period(ReadingEngine.Schedule p){return date(p.start)+" a "+date(p.end);}
+String daily(int a,int b){return a==b?String.valueOf(a):a+"–"+b;}
+YearMonth defaultMonth(){LocalDate now=LocalDate.now();return YearMonth.from(now.isBefore(plan.start)?plan.start:now.isAfter(plan.end)?plan.end:now);}
+void readState(){String old=plan==null?null:plan.id;state=PlanStore.load(this);plan=state.current();if(month==null||!plan.id.equals(old)||month.isBefore(YearMonth.from(plan.start))||month.isAfter(YearMonth.from(plan.end)))month=defaultMonth();}
+@Override public void onCreate(Bundle saved){super.onCreate(saved);getWindow().setStatusBarColor(INK);getWindow().setNavigationBarColor(INK);if(saved!=null){tab=saved.getInt("tab");try{month=YearMonth.parse(saved.getString("month"));}catch(Exception ignored){}}render(false);}
+@Override protected void onResume(){super.onResume();if(root!=null)render(true);}
+@Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putInt("tab",tab);if(month!=null)b.putString("month",month.toString());}
+void render(boolean retainScroll){int y=retainScroll&&scroll!=null?scroll.getScrollY():0;readState();
+LinearLayout outer=vertical();outer.setBackgroundColor(BG);setContentView(outer);scroll=new ScrollView(this);scroll.setFillViewport(true);outer.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+root=vertical();root.setPadding(dp(18),dp(16),dp(18),dp(18));scroll.addView(root);add(root,text("Bíblia 365",27,INK,true),0);
+if(tab==0)home();else if(tab==1)agenda();else settings();
+LinearLayout nav=new LinearLayout(this);nav.setPadding(dp(10),dp(6),dp(10),dp(8));nav.setBackgroundColor(Color.WHITE);outer.addView(nav,new LinearLayout.LayoutParams(-1,-2));
+String[] names={"Início","Agenda","Configurações"};for(int i=0;i<3;i++){final int j=i;Button b=btn(names[i],tab==i);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.setMargins(dp(2),0,dp(2),0);nav.addView(b,lp);b.setOnClickListener(v->{tab=j;render(false);});}if(y>0)scroll.post(()->scroll.scrollTo(0,y));BibleWidget.refresh(this);}
+void home(){add(root,text("Meu plano atual",13,MUTED,false),4);add(root,text(plan.name(),20,INK,true),2);add(root,text(period(plan),14,MUTED,false),2);
+LinearLayout p=panel(root);add(p,text(PlanStore.percent(plan),27,GREEN,true),0);ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(plan.total());bar.setProgress(plan.completed());bar.setProgressTintList(ColorStateList.valueOf(GREEN));add(p,bar,4);
+add(p,text(plan.completed()+" de "+plan.total()+" versículos · "+plan.late(LocalDate.now())+" dia(s) em atraso",13,MUTED,false),4);
+ReadingEngine.Row r=plan.focus(LocalDate.now());LinearLayout d=panel(root);add(d,text("LEITURA DO DIA",12,MUTED,true),0);
+if(plan.completed()==plan.total())add(d,text("Parabéns! Plano concluído.",20,GREEN,true),6);else if(r==null||r.n()==0)add(d,text("Sem leitura programada para hoje.",17,INK,true),6);
+if(r!=null&&r.n()>0){add(d,text(date(r.date)+" · "+r.n()+" versículos",13,MUTED,false),6);add(d,text(r.ref(),20,INK,true),4);String id=plan.id;int rev=plan.revision;action(d,r.done?"✓ Concluída · desfazer":"✓ Concluir leitura",true,()->{PlanStore.mark(this,id,rev,r.date,!r.done);render(true);});}
+Button redistribute=action(root,"↻ Redistribuir leituras",false,()->redistribute());redistribute.setEnabled(plan.completed()<plan.total());
+action(root,"Ver agenda completa",false,()->{tab=1;render(false);});}
+void agenda(){add(root,text(plan.name()+" · "+period(plan),13,MUTED,false),5);Button prev=btn("‹ Anterior",false),next=btn("Próximo ›",false);pair(root,prev,next);prev.setEnabled(month.isAfter(YearMonth.from(plan.start)));next.setEnabled(month.isBefore(YearMonth.from(plan.end)));prev.setOnClickListener(v->{month=month.minusMonths(1);render(false);});next.setOnClickListener(v->{month=month.plusMonths(1);render(false);});add(root,text(MONTHS[month.getMonthValue()-1]+" de "+month.getYear(),20,INK,true),10);
+LocalDate first=month.atDay(1),last=month.atEndOfMonth();int count=0;
+for(ReadingEngine.Row r:plan.rows.subMap(first,true,last,true).values()){if(r.n()==0)continue;count++;CheckBox cb=new CheckBox(this);cb.setText(date(r.date)+" · "+r.n()+" versículos\n"+r.ref());cb.setTextColor(INK);cb.setTextSize(15);cb.setPadding(0,dp(9),0,dp(9));cb.setButtonTintList(ColorStateList.valueOf(GREEN));cb.setChecked(r.done);add(root,cb,0);View line=new View(this);line.setBackgroundColor(0xffDDE2DD);root.addView(line,new LinearLayout.LayoutParams(-1,dp(1)));String id=plan.id;int rev=plan.revision;cb.setOnCheckedChangeListener((v,value)->{PlanStore.mark(this,id,rev,r.date,value);render(true);});}
+if(count==0)add(root,text("Nenhuma leitura programada neste mês.",15,MUTED,false),12);add(root,text("Dias em atraso retirados por redistribuição não aparecem na agenda. As leituras concluídas são preservadas.",12,MUTED,false),12);}
+void settings(){add(root,text("Configurações",20,INK,true),8);add(root,text("Crie um plano ou retome o histórico. Apenas o plano ativo aparece no widget.",14,MUTED,false),4);
+action(root,"Configurar novo plano",true,()->configure());action(root,"Plano anual padrão",false,()->annual());action(root,"Histórico de planos ("+state.plans.size()+")",false,()->history());action(root,"Reiniciar plano ativo",false,()->reset());action(root,"Adicionar widget",false,()->pin());action(root,"Compartilhar app",false,()->share());add(root,text("Dados somente neste dispositivo · versão 3.0",12,MUTED,false),14);}
+void pick(LocalDate d,java.util.function.Consumer<LocalDate> result){DatePickerDialog dlg=new DatePickerDialog(this,(v,y,m,day)->result.accept(LocalDate.of(y,m+1,day)),d.getYear(),d.getMonthValue()-1,d.getDayOfMonth());dlg.show();}
+void configure(){LinearLayout form=vertical();form.setPadding(dp(18),dp(4),dp(18),dp(12));ScrollView wrap=new ScrollView(this);wrap.addView(form);
+final BitSet[] selection={ReadingEngine.books(0,66)};final LocalDate[] dates={LocalDate.of(PlanStore.year(),1,1),LocalDate.of(PlanStore.year(),12,31)};
+add(form,text("Conteúdo bíblico",16,INK,true),0);RadioGroup radio=new RadioGroup(this);String[] labels={"Bíblia completa","Antigo Testamento","Novo Testamento","Selecionar livros"};int[] ids=new int[4];for(int i=0;i<4;i++){RadioButton b=new RadioButton(this);ids[i]=View.generateViewId();b.setId(ids[i]);b.setText(labels[i]);radio.addView(b);}radio.check(ids[0]);add(form,radio,0);
+Button books=btn("Escolher livros",false);books.setVisibility(View.GONE);add(form,books,4);
+add(form,text("Período de leitura",16,INK,true),12);Button start=btn("",false),end=btn("",false);add(form,start,4);add(form,end,4);TextView summary=text("",15,GREEN,true);add(form,summary,12);
+Runnable refresh=()->{start.setText("Início: "+date(dates[0]));end.setText("Fim: "+date(dates[1]));books.setText("Escolher livros ("+selection[0].cardinality()+")");int total=ReadingEngine.selection(selection[0]).cardinality();try{int days=ReadingEngine.countDays(dates[0],dates[1]);summary.setText(selection[0].cardinality()+" livro(s) · "+total+" versículos\n"+days+" dias · "+(total>=days?daily(total/days,(total+days-1)/days)+" versículos/dia":"período longo demais"));}catch(IllegalArgumentException e){summary.setText("Período inválido");}};
+radio.setOnCheckedChangeListener((g,id)->{if(id==ids[0])selection[0]=ReadingEngine.books(0,66);else if(id==ids[1])selection[0]=ReadingEngine.books(0,39);else if(id==ids[2])selection[0]=ReadingEngine.books(39,66);else selection[0]=new BitSet();books.setVisibility(id==ids[3]?View.VISIBLE:View.GONE);refresh.run();if(id==ids[3])chooseBooks(selection,refresh);});
+books.setOnClickListener(v->chooseBooks(selection,refresh));start.setOnClickListener(v->pick(dates[0],d->{dates[0]=d;refresh.run();}));end.setOnClickListener(v->pick(dates[1],d->{dates[1]=d;refresh.run();}));refresh.run();
+AlertDialog dlg=new AlertDialog.Builder(this).setTitle("Configurar plano de leitura").setView(wrap).setNegativeButton("Cancelar",null).setPositiveButton("Gerar plano",null).create();dlg.setOnShowListener(v->dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(w->{try{ReadingEngine.Schedule p=ReadingEngine.generate(selection[0],dates[0],dates[1],false);confirmNew(p,false,dlg);}catch(IllegalArgumentException e){notice(e.getMessage());}}));dlg.show();}
+void chooseBooks(BitSet[] sel,Runnable refresh){BitSet temp=(BitSet)sel[0].clone();boolean[] checked=new boolean[66];String[] labels=new String[66];for(int i=0;i<66;i++){checked[i]=temp.get(i);labels[i]=ReadingEngine.NAMES[i]+" · "+(ReadingEngine.START[i+1]-ReadingEngine.START[i])+" vers.";}new AlertDialog.Builder(this).setTitle("Selecionar livros").setMultiChoiceItems(labels,checked,(d,i,b)->temp.set(i,b)).setNegativeButton("Cancelar",null).setPositiveButton("Aplicar",(d,w)->{sel[0]=temp;refresh.run();}).show();}
+void confirmNew(ReadingEngine.Schedule p,boolean auto,Dialog parent){new AlertDialog.Builder(this).setTitle("Ativar novo plano?").setMessage(p.name()+"\n"+period(p)+"\nO plano atual ficará no histórico com todo o seu progresso. O novo plano começará em 0%.").setNegativeButton("Cancelar",null).setPositiveButton("Confirmar",(d,w)->{PlanStore.activate(this,p,auto);if(parent!=null)parent.dismiss();tab=0;month=null;render(false);}).show();}
+void annual(){final int y=PlanStore.year();new AlertDialog.Builder(this).setTitle("Plano anual padrão").setMessage("Bíblia completa de 01/01/"+y+" a 31/12/"+y+". O modo automático inicia uma nova jornada na virada do ano.").setNegativeButton("Cancelar",null).setPositiveButton("Ativar",(d,w)->confirmNew(PlanStore.annual(y),true,null)).show();}
+void history(){String[] labels=new String[state.plans.size()];String[] ids=new String[labels.length];for(int i=0;i<labels.length;i++){ReadingEngine.Schedule p=state.plans.get(i);labels[i]=p.name()+" · "+PlanStore.percent(p)+"\n"+period(p)+(p.id.equals(state.active)?" (ativo)":"");ids[i]=p.id;}new AlertDialog.Builder(this).setTitle("Histórico de planos").setItems(labels,(d,i)->{if(ids[i].equals(state.active))return;new AlertDialog.Builder(this).setTitle("Retomar este plano?").setMessage("O widget passará a acompanhar este plano. Nenhum progresso será apagado.").setNegativeButton("Cancelar",null).setPositiveButton("Retomar",(a,b)->{PlanStore.select(this,ids[i]);tab=0;month=null;render(false);}).show();}).setNegativeButton("Fechar",null).show();}
+void reset(){String id=plan.id;int rev=plan.revision;new AlertDialog.Builder(this).setTitle("Reiniciar plano?").setMessage("Todas as marcações do plano ativo serão apagadas. Os demais planos não serão alterados.").setNegativeButton("Cancelar",null).setPositiveButton("Reiniciar",(d,w)->{try{PlanStore.reset(this,id,rev);render(false);}catch(IllegalArgumentException e){notice("O período atual não permite reiniciar. Crie um novo plano nas configurações.");}}).show();}
+void redistribute(){LocalDate now=LocalDate.now();if(now.isAfter(plan.end)){new AlertDialog.Builder(this).setTitle("Prazo encerrado").setMessage("Selecione uma nova data final para redistribuir os versículos pendentes.").setNegativeButton("Cancelar",null).setPositiveButton("Escolher data",(d,w)->pick(now,this::previewRedistribution)).show();}else previewRedistribution(plan.end);}
+void previewRedistribution(LocalDate end){ReadingEngine.Schedule old=plan;LocalDate today=LocalDate.now();try{ReadingEngine.Schedule next=ReadingEngine.redistribute(old,today,end);LocalDate from=today.isBefore(old.start)?old.start:today;int[] r=ReadingEngine.pendingRange(next,from);long days=next.rows.tailMap(from,true).values().stream().filter(x->!x.done).count();new AlertDialog.Builder(this).setTitle("Redistribuir leituras?").setMessage("Versículos restantes: "+(old.total()-old.completed())+"\nDias disponíveis: "+days+"\nNova leitura diária: "+daily(r[0],r[1])+" versículos\nData final: "+date(end)+"\nProgresso preservado: "+PlanStore.percent(old)+"\n\nAs leituras já concluídas, inclusive antecipadas, serão preservadas. Autoriza a alteração?").setNegativeButton("Cancelar",null).setPositiveButton("Confirmar",(d,w)->{if(!PlanStore.replace(this,old.id,old.revision,next))notice("O plano mudou. Abra novamente a redistribuição.");render(false);}).show();}catch(IllegalArgumentException e){new AlertDialog.Builder(this).setTitle("Redistribuição indisponível").setMessage(e.getMessage()).setNegativeButton("Cancelar",null).setPositiveButton("Escolher nova data",(d,w)->pick(today,this::previewRedistribution)).show();}}
+void notice(String s){new AlertDialog.Builder(this).setMessage(s).setPositiveButton("OK",null).show();}
+void pin(){AppWidgetManager m=AppWidgetManager.getInstance(this);if(m.isRequestPinAppWidgetSupported()&&m.requestPinAppWidget(new ComponentName(this,BibleWidget.class),null,null))return;Toast.makeText(this,"Pressione a tela inicial, escolha Widgets e procure Bíblia 365.",Toast.LENGTH_LONG).show();}
 void share(){Uri uri=Uri.parse("content://br.com.biblia365.agenda.apk/Biblia365.apk");Intent send=new Intent(Intent.ACTION_SEND);send.setType("application/vnd.android.package-archive");send.putExtra(Intent.EXTRA_STREAM,uri);send.setClipData(ClipData.newRawUri("Bíblia 365",uri));send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);startActivity(Intent.createChooser(send,"Compartilhar Bíblia 365"));}
 }

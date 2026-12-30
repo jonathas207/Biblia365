@@ -1,3 +1,3 @@
-# Bíblia 365 — Android
+# Bíblia 365 — Android 3.0
 
-Agenda anual de leitura bíblica, widget nativo e progresso exclusivamente local. A partir de 2027, com suporte a anos bissextos. Não exige login nem internet. APK de teste disponível na aba Actions após compilação. Instale o APK e abra Bíblia 365 > Adicionar widget. O APK de teste usa assinatura de depuração; futuras compilações podem exigir uma chave estável para atualizar sem apagar dados.
+Plano anual padrão, seleção de livros, período personalizado e redistribuição de leituras com confirmação. Histórico e progresso locais. Widget nativo acompanha o plano ativo; referências descontínuas aparecem resumidas no widget e completas na agenda. Os dados v2 são migrados quando o Android permite atualizar a instalação com a mesma assinatura. O APK de depuração de outro runner pode usar certificado diferente; não desinstale uma versão com dados que deseje preservar. Compilação e testes na aba Actions.

@@ -28,6 +28,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Testar cronogramas e redistribuição
+        run: |
+          mkdir -p /tmp/biblia-tests
+          javac -encoding UTF-8 -d /tmp/biblia-tests app/src/main/java/br/com/biblia365/agenda/ReadingEngine.java tests/EngineTest.java
+          java -cp /tmp/biblia-tests br.com.biblia365.agenda.EngineTest
       - name: Compilar APK
         run: gradle --no-daemon :app:assembleDebug
       - uses: actions/upload-artifact@v4
