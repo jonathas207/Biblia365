@@ -1,5 +1,5 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/widget_bg" android:padding="12dp">
-<TextView android:id="@+id/multi_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" android:paddingBottom="6dp" android:text="Bíblia 365"/>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/widget_bg" android:padding="8dp">
+<TextView android:id="@+id/multi_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" android:paddingBottom="3dp" android:text="Bíblia 365"/>
 <ListView android:id="@+id/multi_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:divider="#435249" android:dividerHeight="1dp" android:scrollbars="vertical"/>
 <TextView android:id="@+id/multi_empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Nenhum plano visível · abrir aplicativo" android:textColor="#B7D5BD" android:padding="12dp" android:visibility="gone"/>
 </LinearLayout>

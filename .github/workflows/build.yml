@@ -31,8 +31,9 @@ jobs:
       - name: Testar cronogramas e redistribuição
         run: |
           mkdir -p /tmp/biblia-tests
-          javac -encoding UTF-8 -d /tmp/biblia-tests app/src/main/java/br/com/biblia365/agenda/ReadingEngine.java tests/EngineTest.java
+          javac -encoding UTF-8 -d /tmp/biblia-tests app/src/main/java/br/com/biblia365/agenda/ReadingEngine.java app/src/main/java/br/com/biblia365/agenda/WidgetReferences.java tests/EngineTest.java tests/WidgetReferencesTest.java
           java -cp /tmp/biblia-tests br.com.biblia365.agenda.EngineTest
+          java -cp /tmp/biblia-tests br.com.biblia365.agenda.WidgetReferencesTest
       - name: Compilar APK
         run: gradle --no-daemon :app:assembleDebug
       - uses: actions/upload-artifact@v4
@@ -40,3 +41,25 @@ jobs:
           name: Biblia365-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+  publicar_v41:
+    if: github.ref == 'refs/heads/main'
+    needs: apk
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Biblia365-APK
+          path: /tmp/biblia-release
+      - name: Publicar APK v4.1
+        shell: bash
+        run: |
+          if ! grep -Fq "versionName '4.1'" app/build.gradle; then exit 0; fi
+          if gh release view v4.1 >/dev/null 2>&1; then exit 0; fi
+          mv /tmp/biblia-release/app-debug.apk /tmp/biblia-release/Biblia365-v4.1.apk
+          gh release create v4.1 /tmp/biblia-release/Biblia365-v4.1.apk --target "$GITHUB_SHA" --title "Bíblia 365 v4.1" --notes "Widget com referências completas, abreviações configuráveis, fonte ajustável e rolagem. Exportar o progresso antes de atualizar: a assinatura de depuração pode diferir da versão 4.0."
