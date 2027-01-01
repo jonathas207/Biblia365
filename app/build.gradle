@@ -2,6 +2,11 @@ plugins { id 'com.android.application' }
 android {
  namespace 'br.com.biblia365.agenda'
  compileSdk 35
- defaultConfig { applicationId 'br.com.biblia365.agenda'; minSdk 26; targetSdk 34; versionCode 5; versionName '4.1' }
+ defaultConfig { applicationId 'br.com.biblia365.agenda'; minSdk 26; targetSdk 34; versionCode 6; versionName '4.2' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+ testImplementation 'junit:junit:4.13.2'
+ testImplementation 'org.json:json:20240303'
 }

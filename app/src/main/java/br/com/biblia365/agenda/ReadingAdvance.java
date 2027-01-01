@@ -37,6 +37,7 @@ final class ReadingAdvance {
   ReadingEngine.Schedule intermediate=new ReadingEngine.Schedule(old.id,old.books,old.start,old.end,old.annual);ReadingEngine.copyMeta(old,intermediate);intermediate.revision=old.revision;intermediate.advanced=(BitSet)old.advanced.clone();intermediate.advanced.or(extra);
   // Preserve completed agenda rows; pending rows will be regenerated below.
   for(ReadingEngine.Row r:old.rows.values())if(r.done)intermediate.rows.put(r.date,new ReadingEngine.Row(r.date,r.verses,true));
-  return ReadingEngine.redistribute(intermediate,today,end);
+  LocalDate from=intermediate.completed()==intermediate.total()&&today.isAfter(end)?end:today;
+  return ReadingEngine.redistribute(intermediate,from,end);
  }
 }
