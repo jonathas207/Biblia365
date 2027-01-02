@@ -1,9 +1,8 @@
-# Bíblia 365 — Android 4.2
+# Bíblia 365 — Android 5.0
+Planejador offline sem texto bíblico, com múltiplos planos e widget. Capítulos e seções combinados são padrão; capítulos completos, seções editoriais e divisão uniforme são alternativas. Registre a última referência lida em cada grupo. O cronograma se adapta automaticamente ao abrir o aplicativo, ao registrar leitura e nas atualizações do widget. O último registro pode ser desfeito. Backups 4.x são importados sem inferir leituras de lacunas; formato novo 6 não é compatível com versões anteriores.
 
-Múltiplos planos ativos e arquivados, quatro padrões de leitura, progresso independente, redistribuição por grupo e widget com lista rolável e três formatos. Um plano visível mantém o layout original. Exportação/importação via seletor de arquivos Android; escolha armazenamento local. Importar substitui os planos após confirmação. Dados v3 são migrados quando a atualização é aceita pelo Android. APKs de depuração podem ter assinaturas diferentes; não desinstale uma versão com progresso sem backup. Testes Java de cobertura, distribuição por grupo e redistribuição executados no GitHub Actions. O aplicativo não solicita internet.
-
-### Widget 4.1
-Referências sem limite de dois trechos, abreviação dos 66 livros, notação compacta, fonte e linhas configuráveis. Quando necessário, o widget usa a lista rolável para mostrar todas as referências. O modo minimalista continua sem referências em múltiplos planos. O formato de backup 4 permanece compatível. Baixe pela seção Releases.
-
-### Adiantar leitura (4.2)
-Na aba Início, escolha Adiantar leitura no plano desejado. Registre uma quantidade de versículos pendentes ou avance até uma referência em seu grupo. Confira os trechos e confirme a redistribuição. Os dias concluídos e as leituras adicionais são preservados. Backups v4 são aceitos; novos backups usam formato 5 para proteger os adiantamentos e não podem ser importados nas versões anteriores.
+## Divisões editoriais
+Somente posições numéricas de títulos de seção (s1–s4) adaptadas de [BSB Publishing, base/headings.jsonl](https://github.com/BSB-publishing/bsb-data-output/blob/main/base/headings.jsonl), blob 98aed77aba97886c28493d55165c6a984a3b898b. A Berean Standard Bible é de domínio público ([termos](https://berean.bible/terms.htm)). Não incluímos títulos nem texto da Bíblia. As posições são verificadas contra a versificação de 31.102 versículos do aplicativo, e o Salmo 119 usa suas 22 estrofes de oito versículos. Capítulos sem divisões internas permanecem indivisíveis. O modo perícopes respeita também as fronteiras dos capítulos, não necessariamente perícopes que atravessam capítulos. As divisões são editoriais e podem diferir entre traduções.
+O algoritmo aproxima a média diária com limites naturais e otimiza localmente a soma dos grupos. Quando há menos unidades que dias, existem dias de descanso. Se uma unidade é longa e não tem divisões disponíveis, a carga pode variar significativamente. Uma leitura interrompida no meio da unidade é retomada exatamente no versículo pendente.
+## Instalação
+APK em Releases. Exporte os dados antes de atualizar; assinatura de depuração pode exigir reinstalação. Testes automatizados não substituem validação em dispositivo físico.

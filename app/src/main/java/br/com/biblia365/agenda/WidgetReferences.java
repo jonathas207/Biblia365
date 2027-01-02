@@ -7,6 +7,7 @@ final class WidgetReferences {
  static String point(int v,boolean abbreviated){String[] names=abbreviated?ABBR:ReadingEngine.NAMES;return names[ReadingEngine.BOOK[v]]+" "+ReadingEngine.CH[v]+":"+ReadingEngine.VER[v];}
  static String range(int a,int z,boolean abbreviated){
   if(a==z)return point(a,abbreviated);
+  boolean full=ReadingEngine.VER[a]==1&&(z+1==ReadingEngine.TOTAL||ReadingEngine.VER[z+1]==1);if(full){String[] names=abbreviated?ABBR:ReadingEngine.NAMES;String start=names[ReadingEngine.BOOK[a]]+" "+ReadingEngine.CH[a];if(ReadingEngine.BOOK[a]!=ReadingEngine.BOOK[z])return start+"–"+names[ReadingEngine.BOOK[z]]+" "+ReadingEngine.CH[z];return ReadingEngine.CH[a]==ReadingEngine.CH[z]?start:start+"–"+ReadingEngine.CH[z];}
   if(ReadingEngine.BOOK[a]!=ReadingEngine.BOOK[z])return point(a,abbreviated)+"–"+point(z,abbreviated);
   if(ReadingEngine.CH[a]==ReadingEngine.CH[z])return point(a,abbreviated)+"–"+ReadingEngine.VER[z];
   return point(a,abbreviated)+"–"+ReadingEngine.CH[z]+":"+ReadingEngine.VER[z];

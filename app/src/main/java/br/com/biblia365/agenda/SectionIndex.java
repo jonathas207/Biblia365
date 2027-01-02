@@ -71,6 +71,6 @@ final class SectionIndex {
 {1004,1009,2008,2012,2018,3007,3014,4005,5011,6003,6005,6007,6009,6012,7009,8006,9013,11007,11015,12007,12013,13011,13016,14006,14014,15005,16017,17006,17014,18009,18021,19006,19011,19017,20007,20011,21009,22006,22018}
  };
  static final BitSet CUTS=new BitSet(ReadingEngine.TOTAL);
- static {for(int i=0;i<66;i++)for(int key:STARTS[i]){int c=key/1000,v=key%1000;try{CUTS.set(ReadingAdvance.verseId(i,c,v));}catch(IllegalArgumentException ignored){}}int ps=18;for(int v=9;v<=169;v+=8)CUTS.set(ReadingAdvance.verseId(ps,119,v));}
+ static {for(int i=0;i<66;i++)for(int key:STARTS[i]){int c=key/1000,v=key%1000;if(i==18&&c==119)continue;try{CUTS.set(ReadingAdvance.verseId(i,c,v));}catch(IllegalArgumentException ignored){}}int ps=18;for(int v=9;v<=169;v+=8)CUTS.set(ReadingAdvance.verseId(ps,119,v));}
  static boolean cut(int id){return CUTS.get(id);}
 }
