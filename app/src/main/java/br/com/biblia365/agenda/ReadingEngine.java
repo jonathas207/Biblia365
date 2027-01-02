@@ -83,7 +83,7 @@ static String encode(BitSet bits){StringBuilder s=new StringBuilder();for(int a=
 static BitSet decode(String s){BitSet b=new BitSet();if(!s.isEmpty())for(String p:s.split(",")){String[] a=p.split(":");int lo=Integer.parseInt(a[0]),hi=a.length==1?lo:Integer.parseInt(a[1]);b.set(lo,hi+1);}return b;}
 static final class Row {final LocalDate date;final BitSet verses;boolean done;Row(LocalDate date,BitSet verses,boolean done){this.date=date;this.verses=(BitSet)verses.clone();this.done=done;}int n(){return verses.cardinality();}String ref(){return reference(verses,0);}}
 static final class Schedule {
-String id;String title="";boolean active=true,visible=true,renew=false;ArrayList<BitSet> groups=new ArrayList<>();final BitSet books;final LocalDate start;LocalDate end;boolean annual;int revision;BitSet advanced=new BitSet();TreeMap<LocalDate,Row> rows=new TreeMap<>();
+String id;String title="";boolean active=true,visible=true,renew=false;ArrayList<BitSet> groups=new ArrayList<>();final BitSet books;final LocalDate start;LocalDate end;boolean annual;int revision;boolean adaptive=false;int unit=2;LocalDate plannedFrom,lastLogged,undoPrevious;BitSet lastAdded=new BitSet(),daySuggestion=new BitSet();TreeMap<LocalDate,BitSet> history=new TreeMap<>();BitSet advanced=new BitSet();TreeMap<LocalDate,Row> rows=new TreeMap<>();
 Schedule(String id,BitSet books,LocalDate a,LocalDate z,boolean annual){this.id=id;this.books=(BitSet)books.clone();start=a;end=z;this.annual=annual;this.renew=annual;groups.add((BitSet)books.clone());}
 int total(){return selection(books).cardinality();}
 BitSet read(){BitSet b=(BitSet)advanced.clone();for(Row r:rows.values())if(r.done)b.or(r.verses);return b;}
